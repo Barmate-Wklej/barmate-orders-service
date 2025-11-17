@@ -1,0 +1,17 @@
+server:
+  port: 8093
+spring:
+  application:
+    name: Barmate-orders-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/barmate
+  kafka:
+      consumer:
+        topic-created: orders.created
+        topic-ready: orders.ready
+        topic-delivered: orders.delivered
+        bootstrap-servers: localhost:30092, localhost:30093, localhost:30094
+        key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+        value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+        group-id: orders-group
