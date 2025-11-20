@@ -1,7 +1,11 @@
 package com.p1h.barmateordersservice.service;
 
-import com.p1h.barmateordersservice.entity.OrderEntity;
-import com.p1h.barmateordersservice.model.*;
+import com.p1h.barmate.Order;
+import com.p1h.barmateordersservice.mappers.OrderMapper;
+import com.p1h.barmateordersservice.model.OrderCreatedDto;
+import com.p1h.barmateordersservice.model.OrderDto;
+import com.p1h.barmateordersservice.model.OrderStatus;
+import com.p1h.barmateordersservice.model.OrderUserDto;
 import com.p1h.barmateordersservice.repository.OrdersRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,15 +18,8 @@ import java.util.stream.Collectors;
 public class OrdersService {
     private final OrdersRepository ordersRepository;
 
-    public void saveOrder(OrderCreatedDto orderDto) {
-        var orderEntity = OrderEntity.builder()
-                .orderId(orderDto.getOrderId())
-                .seatId(orderDto.getSeatId())
-                .userName(orderDto.getUserName())
-                .items(orderDto.getItems())
-                .orderStatus(orderDto.getOrderStatus())
-                .createdAt(orderDto.getCreatedAt())
-                .build();
+    public void saveOrder(Order orderCreated) {
+        var orderEntity = OrderMapper.orderCreatedAvroToOrderEntity(orderCreated);
         ordersRepository.save(orderEntity);
     }
 

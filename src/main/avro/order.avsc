@@ -1,0 +1,38 @@
+{
+  "namespace": "com.p1h.barmate",
+  "name": "Order",
+  "type": "record",
+  "fields": [
+    {
+      "name": "orderId",
+      "type": "string"
+    },
+    {
+      "name": "seatId",
+      "type": "int"
+    },
+    {
+      "name": "username",
+      "type": "string"
+    },
+    {
+      "name": "items",
+      "type": {
+        "type": "array",
+        "items": "string"
+      }
+    },
+    {
+      "name": "orderStatus",
+      "type": "string"
+    },
+    {
+      "name": "tipped",
+      "type": "boolean"
+    },
+    {
+      "name": "createdAt",
+      "type": "string"
+    }
+  ]
+}

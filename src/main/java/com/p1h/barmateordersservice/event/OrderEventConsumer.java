@@ -2,7 +2,7 @@ package com.p1h.barmateordersservice.event;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.p1h.barmateordersservice.model.OrderCreatedDto;
+import com.p1h.barmate.Order;
 import com.p1h.barmateordersservice.model.OrderDeliveredDto;
 import com.p1h.barmateordersservice.model.OrderReadyDto;
 import com.p1h.barmateordersservice.model.OrderStatus;
@@ -20,14 +20,9 @@ public class OrderEventConsumer {
     private final OrdersService ordersService;
 
     @KafkaListener(topics = "orders.created", groupId = "orders-group")
-    public void consumeCreated(String orderCreatedEvent) {
-        try {
-            log.info("Consumed CREATED: " + orderCreatedEvent);
-            var order = objectMapper.readValue(orderCreatedEvent, OrderCreatedDto.class);
-            ordersService.saveOrder(order);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+    public void consumeCreatedAvro(Order orderCreated) {
+        log.info("Consumed AVRO CREATED: " + orderCreated);
+        ordersService.saveOrder(orderCreated);
     }
 
     @KafkaListener(topics = "orders.ready", groupId = "orders-group")
