@@ -1,11 +1,9 @@
 package com.p1h.barmateordersservice.event;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.p1h.barmate.Order;
-import com.p1h.barmateordersservice.model.OrderDeliveredDto;
-import com.p1h.barmateordersservice.model.OrderReadyDto;
-import com.p1h.barmateordersservice.model.OrderStatus;
+import com.p1h.barmate.OrderDelivered;
+import com.p1h.barmate.OrderReady;
+import com.p1h.barmateordersservice.mappers.OrderMapper;
 import com.p1h.barmateordersservice.service.OrdersService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,34 +14,25 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @RequiredArgsConstructor
 public class OrderEventConsumer {
-    private final ObjectMapper objectMapper;
     private final OrdersService ordersService;
 
     @KafkaListener(topics = "orders.created", groupId = "orders-group")
     public void consumeCreatedAvro(Order orderCreated) {
-        log.info("Consumed AVRO CREATED: " + orderCreated);
+        log.info("Consumed CREATED: " + orderCreated);
         ordersService.saveOrder(orderCreated);
     }
 
     @KafkaListener(topics = "orders.ready", groupId = "orders-group")
-    public void consumeReady(String orderReadyEvent) {
-        try {
-            log.info("Consumed READY: " + orderReadyEvent);
-            var order = objectMapper.readValue(orderReadyEvent, OrderReadyDto.class);
-            ordersService.updateOrder(order, OrderStatus.READY);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+    public void consumeReady(OrderReady orderReady) {
+        log.info("Consumed READY: " + orderReady);
+        var orderReadyDto = OrderMapper.orderReadyAvroToOrderReadyDto(orderReady);
+        ordersService.updateOrder(orderReadyDto);
     }
 
     @KafkaListener(topics = "orders.delivered", groupId = "orders-group")
-    public void consumeDelivered(String orderDeliveredEvent) {
-        try {
-            log.info("Consumed DELIVERED: " + orderDeliveredEvent);
-            var order = objectMapper.readValue(orderDeliveredEvent, OrderDeliveredDto.class);
-            ordersService.updateOrder(order, OrderStatus.DELIVERED);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+    public void consumeDelivered(OrderDelivered orderDelivered) {
+        log.info("Consumed DELIVERED: " + orderDelivered);
+        var orderDeliveredDto = OrderMapper.orderDeliveredAvroToOrderDeliveredDto(orderDelivered);
+        ordersService.updateOrder(orderDeliveredDto);
     }
 }

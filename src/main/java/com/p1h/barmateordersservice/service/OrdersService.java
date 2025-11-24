@@ -23,10 +23,10 @@ public class OrdersService {
         ordersRepository.save(orderEntity);
     }
 
-    public void updateOrder(OrderDto orderDto, OrderStatus status) {
+    public void updateOrder(OrderDto orderDto) {
         ordersRepository.findByOrderId(orderDto.getOrderId())
                 .map(orderEntity -> orderEntity.toBuilder()
-                        .orderStatus(status)
+                        .orderStatus(orderDto.getOrderStatus())
                         .build())
                 .ifPresent(ordersRepository::save);
     }
