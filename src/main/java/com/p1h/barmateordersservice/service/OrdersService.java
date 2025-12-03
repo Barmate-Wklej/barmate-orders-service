@@ -2,10 +2,7 @@ package com.p1h.barmateordersservice.service;
 
 import com.p1h.barmate.Order;
 import com.p1h.barmateordersservice.mappers.OrderMapper;
-import com.p1h.barmateordersservice.model.OrderCreatedDto;
-import com.p1h.barmateordersservice.model.OrderDto;
-import com.p1h.barmateordersservice.model.OrderStatus;
-import com.p1h.barmateordersservice.model.OrderUserDto;
+import com.p1h.barmateordersservice.model.*;
 import com.p1h.barmateordersservice.repository.OrdersRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +21,14 @@ public class OrdersService {
     }
 
     public void updateOrder(OrderDto orderDto) {
+        ordersRepository.findByOrderId(orderDto.getOrderId())
+                .map(orderEntity -> orderEntity.toBuilder()
+                        .orderStatus(orderDto.getOrderStatus())
+                        .build())
+                .ifPresent(ordersRepository::save);
+    }
+
+    public void cancelOrder(OrderCancelDto orderDto) {
         ordersRepository.findByOrderId(orderDto.getOrderId())
                 .map(orderEntity -> orderEntity.toBuilder()
                         .orderStatus(orderDto.getOrderStatus())

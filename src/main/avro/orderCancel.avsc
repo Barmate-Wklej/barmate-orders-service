@@ -1,0 +1,15 @@
+{
+  "namespace": "com.p1h.barmate",
+  "name": "OrderCancel",
+  "type": "record",
+  "fields": [
+    {
+      "name": "orderId",
+      "type": "string"
+    },
+    {
+      "name": "seatId",
+      "type": "int"
+    }
+  ]
+}

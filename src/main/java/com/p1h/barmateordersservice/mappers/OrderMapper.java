@@ -1,9 +1,11 @@
 package com.p1h.barmateordersservice.mappers;
 
 import com.p1h.barmate.Order;
+import com.p1h.barmate.OrderCancel;
 import com.p1h.barmate.OrderDelivered;
 import com.p1h.barmate.OrderReady;
 import com.p1h.barmateordersservice.entity.OrderEntity;
+import com.p1h.barmateordersservice.model.OrderCancelDto;
 import com.p1h.barmateordersservice.model.OrderDeliveredDto;
 import com.p1h.barmateordersservice.model.OrderReadyDto;
 import com.p1h.barmateordersservice.model.OrderStatus;
@@ -34,6 +36,14 @@ public class OrderMapper {
                 .orderId(orderDelivered.getOrderId())
                 .seatId(orderDelivered.getSeatId())
                 .orderStatus(OrderStatus.valueOf(orderDelivered.getOrderStatus()))
+                .build();
+    }
+
+    public static OrderCancelDto orderCancelAvroToOrderCancelDto(OrderCancel orderCancel) {
+        return OrderCancelDto.builder()
+                .orderId(orderCancel.getOrderId())
+                .seatId(orderCancel.getSeatId())
+                .orderStatus(OrderStatus.CANCELED)
                 .build();
     }
 }

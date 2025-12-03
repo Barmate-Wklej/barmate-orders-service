@@ -1,6 +1,7 @@
 package com.p1h.barmateordersservice.event;
 
 import com.p1h.barmate.Order;
+import com.p1h.barmate.OrderCancel;
 import com.p1h.barmate.OrderDelivered;
 import com.p1h.barmate.OrderReady;
 import com.p1h.barmateordersservice.mappers.OrderMapper;
@@ -34,5 +35,12 @@ public class OrderEventConsumer {
         log.info("Consumed DELIVERED: " + orderDelivered);
         var orderDeliveredDto = OrderMapper.orderDeliveredAvroToOrderDeliveredDto(orderDelivered);
         ordersService.updateOrder(orderDeliveredDto);
+    }
+
+    @KafkaListener(topics = "orders.cancel", groupId = "orders-group")
+    public void consumeDelivered(OrderCancel orderCancel) {
+        log.info("Consumed CANCEL: " + orderCancel);
+        var orderCancelDto = OrderMapper.orderCancelAvroToOrderCancelDto(orderCancel);
+        ordersService.cancelOrder(orderCancelDto);
     }
 }
