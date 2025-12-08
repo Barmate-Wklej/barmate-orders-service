@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.p1h'
-version = '0.0.2-SNAPSHOT'
+version = '0.1.0-SNAPSHOT'
 description = 'Barmate-orders-service'
 
 java {
@@ -35,6 +35,8 @@ dependencies {
     implementation 'org.apache.avro:avro:1.11.0'
     implementation 'io.confluent:kafka-avro-serializer:8.1.0'
     implementation 'io.confluent:kafka-schema-registry-client:8.1.0'
+    implementation 'io.confluent:kafka-streams-avro-serde:8.1.0'
+    implementation 'org.apache.kafka:kafka-streams'
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'

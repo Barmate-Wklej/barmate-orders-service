@@ -4,46 +4,91 @@ import com.p1h.barmate.Order;
 import com.p1h.barmate.OrderCancel;
 import com.p1h.barmate.OrderDelivered;
 import com.p1h.barmate.OrderReady;
-import com.p1h.barmateordersservice.entity.OrderEntity;
-import com.p1h.barmateordersservice.model.OrderCancelDto;
-import com.p1h.barmateordersservice.model.OrderDeliveredDto;
-import com.p1h.barmateordersservice.model.OrderReadyDto;
-import com.p1h.barmateordersservice.model.OrderStatus;
+import com.p1h.barmateordersservice.model.*;
 
 public class OrderMapper {
+    public static OrderView avroOrderToOrderView(Order order) {
+        return new OrderView(order.getOrderId(),
+                order.getSeatId(),
+                order.getUsername(),
+                order.getItems(),
+                order.getOrderStatus(),
+                order.getTipped(),
+                order.getCreatedAt());
+    }
 
-    public static OrderEntity orderCreatedAvroToOrderEntity(Order orderCreated) {
-        return OrderEntity.builder()
-                .orderId(orderCreated.getOrderId())
-                .seatId(orderCreated.getSeatId())
-                .userName(orderCreated.getUsername())
-                .items(orderCreated.getItems())
-                .orderStatus(OrderStatus.valueOf(orderCreated.getOrderStatus()))
-                .createdAt(orderCreated.getCreatedAt())
+    public static OrderView avroOrderReadyToOrderView(OrderReady order) {
+        return new OrderView(order.getOrderId(),
+                order.getSeatId(),
+                null,
+                null,
+                "READY",
+                null,
+                null);
+    }
+
+    public static OrderView avroOrderDeliveredToOrderView(OrderDelivered order) {
+        return new OrderView(order.getOrderId(),
+                order.getSeatId(),
+                null,
+                null,
+                "DELIVERED",
+                null,
+                null);
+    }
+
+    public static OrderView avroOrderCancelToOrderView(OrderCancel order) {
+        return new OrderView(order.getOrderId(),
+                order.getSeatId(),
+                null,
+                null,
+                "CANCELED",
+                null,
+                null);
+    }
+
+    public static OrderUserDto orderViewToOrderUserDto(OrderView orderView) {
+        return OrderUserDto.builder()
+                .orderId(orderView.getOrderId())
+                .seatId(orderView.getSeatId())
+                .orderStatus(OrderStatus.valueOf(orderView.getOrderStatus()))
+                .items(orderView.getItems())
+                .tipped(orderView.getTipped())
                 .build();
     }
 
-    public static OrderReadyDto orderReadyAvroToOrderReadyDto(OrderReady orderReady) {
+    public static OrderCreatedDto orderViewToOrderCreatedDto(OrderView orderView) {
+        return OrderCreatedDto.builder()
+                .orderId(orderView.getOrderId())
+                .seatId(orderView.getSeatId())
+                .orderStatus(OrderStatus.valueOf(orderView.getOrderStatus()))
+                .userName(orderView.getUsername())
+                .items(orderView.getItems())
+                .createdAt(orderView.getCreatedAt())
+                .build();
+    }
+
+    public static OrderReadyDto orderViewToOrderReadyDto(OrderView orderView) {
         return OrderReadyDto.builder()
-                .orderId(orderReady.getOrderId())
-                .seatId(orderReady.getSeatId())
-                .orderStatus(OrderStatus.valueOf(orderReady.getOrderStatus()))
+                .orderId(orderView.getOrderId())
+                .seatId(orderView.getSeatId())
+                .orderStatus(OrderStatus.valueOf(orderView.getOrderStatus()))
                 .build();
     }
 
-    public static OrderDeliveredDto orderDeliveredAvroToOrderDeliveredDto(OrderDelivered orderDelivered) {
+    public static OrderDeliveredDto orderViewToOrderDeliveredDto(OrderView orderView) {
         return OrderDeliveredDto.builder()
-                .orderId(orderDelivered.getOrderId())
-                .seatId(orderDelivered.getSeatId())
-                .orderStatus(OrderStatus.valueOf(orderDelivered.getOrderStatus()))
+                .orderId(orderView.getOrderId())
+                .seatId(orderView.getSeatId())
+                .orderStatus(OrderStatus.valueOf(orderView.getOrderStatus()))
                 .build();
     }
 
-    public static OrderCancelDto orderCancelAvroToOrderCancelDto(OrderCancel orderCancel) {
+    public static OrderCancelDto orderViewToOrderCancelDto(OrderView orderView) {
         return OrderCancelDto.builder()
-                .orderId(orderCancel.getOrderId())
-                .seatId(orderCancel.getSeatId())
-                .orderStatus(OrderStatus.CANCELED)
+                .orderId(orderView.getOrderId())
+                .seatId(orderView.getSeatId())
+                .orderStatus(OrderStatus.valueOf(orderView.getOrderStatus()))
                 .build();
     }
 }
