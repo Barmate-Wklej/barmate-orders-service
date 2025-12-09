@@ -3,6 +3,9 @@ server:
 spring:
   application:
     name: Barmate-orders-service
+  data:
+    mongodb:
+      uri: mongodb://mongo:27017/barmate
   kafka:
     bootstrap-servers: kafka-broker-0:29092,kafka-broker-1:29093,kafka-broker-2:29094
     streams:
