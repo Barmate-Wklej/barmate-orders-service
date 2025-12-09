@@ -1,0 +1,19 @@
+{
+  "namespace": "com.p1h.barmate",
+  "name": "Tip",
+  "type": "record",
+  "fields": [
+    {
+      "name": "orderId",
+      "type": "string"
+    },
+    {
+      "name": "username",
+      "type": "string"
+    },
+    {
+      "name": "amount",
+      "type": "int"
+    }
+  ]
+}

@@ -1,9 +1,6 @@
 package com.p1h.barmateordersservice.mappers;
 
-import com.p1h.barmate.Order;
-import com.p1h.barmate.OrderCancel;
-import com.p1h.barmate.OrderDelivered;
-import com.p1h.barmate.OrderReady;
+import com.p1h.barmate.*;
 import com.p1h.barmateordersservice.model.*;
 
 public class OrderMapper {
@@ -44,6 +41,17 @@ public class OrderMapper {
                 null,
                 "CANCELED",
                 null,
+                null);
+    }
+
+    public static OrderView avroTipToOrderView(Tip tip) {
+        return new OrderView(
+                tip.getOrderId(),
+                null,
+                tip.getUsername(),
+                null,
+                null,
+                true,
                 null);
     }
 

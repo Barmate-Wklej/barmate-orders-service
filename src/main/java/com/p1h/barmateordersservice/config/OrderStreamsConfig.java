@@ -1,9 +1,6 @@
 package com.p1h.barmateordersservice.config;
 
-import com.p1h.barmate.Order;
-import com.p1h.barmate.OrderCancel;
-import com.p1h.barmate.OrderDelivered;
-import com.p1h.barmate.OrderReady;
+import com.p1h.barmate.*;
 import com.p1h.barmateordersservice.mappers.OrderMapper;
 import com.p1h.barmateordersservice.model.OrderView;
 import io.confluent.kafka.serializers.KafkaAvroDeserializerConfig;
@@ -48,6 +45,9 @@ public class OrderStreamsConfig {
     @Value("${topics.topic-cancel}")
     String cancelTopic;
 
+    @Value("${topics.topic-tip}")
+    String tipTopic;
+
 
     @Bean
     public NewTopic orderCreatedTopic() {
@@ -80,9 +80,19 @@ public class OrderStreamsConfig {
     }
 
     @Bean
-    public NewTopic customerDeliveredTopic() {
+    public NewTopic orderDeliveredTopic() {
         return TopicBuilder
                 .name(deliveredTopic)
+                .replicas(1)
+                .partitions(1)
+//                .config(TopicConfig.RETENTION_MS_CONFIG, Integer.toString(defaultRetention))
+                .build();
+    }
+
+    @Bean
+    public NewTopic orderTipTopic() {
+        return TopicBuilder
+                .name(tipTopic)
                 .replicas(1)
                 .partitions(1)
 //                .config(TopicConfig.RETENTION_MS_CONFIG, Integer.toString(defaultRetention))
@@ -98,7 +108,8 @@ public class OrderStreamsConfig {
                                                    SpecificAvroSerde<Order> orderSerde,
                                                    SpecificAvroSerde<OrderReady> orderReadySerde,
                                                    SpecificAvroSerde<OrderDelivered> orderDeliveredSerde,
-                                                   SpecificAvroSerde<OrderCancel> orderCancelSerde) {
+                                                   SpecificAvroSerde<OrderCancel> orderCancelSerde,
+                                                   SpecificAvroSerde<Tip> orderTipSerde) {
 
         // Building stream from topics (consuming and deserializing objects)
         KStream<String, Order> created = builder
@@ -109,6 +120,8 @@ public class OrderStreamsConfig {
                 .stream(deliveredTopic, Consumed.with(Serdes.String(), orderDeliveredSerde));
         KStream<String, OrderCancel> cancelled = builder
                 .stream(cancelTopic, Consumed.with(Serdes.String(), orderCancelSerde));
+        KStream<String, Tip> tip = builder
+                .stream(tipTopic, Consumed.with(Serdes.String(), orderTipSerde));
 
 
         // Map events to unified OrderView (the Materialized View stored in kafka DB)
@@ -120,12 +133,15 @@ public class OrderStreamsConfig {
                 .mapValues(OrderMapper::avroOrderDeliveredToOrderView);
         KStream<String, OrderView> canceledViews = cancelled
                 .mapValues(OrderMapper::avroOrderCancelToOrderView);
+        KStream<String, OrderView> tipViews = tip
+                .mapValues(OrderMapper::avroTipToOrderView);
 
         // Merge all partial views into one stream
         KStream<String, OrderView> merged = createdViews
                 .merge(readyViews)
                 .merge(deliveredViews)
-                .merge(canceledViews);
+                .merge(canceledViews)
+                .merge(tipViews);
 
         // Group messages by key
         KGroupedStream<String, OrderView> grouped = merged
@@ -186,6 +202,13 @@ public class OrderStreamsConfig {
     @Bean
     public SpecificAvroSerde<OrderCancel> orderCancelSerde() {
         var serde = new SpecificAvroSerde<OrderCancel>();
+        serde.configure(serdeConfig(), false);
+        return serde;
+    }
+
+    @Bean
+    public SpecificAvroSerde<Tip> orderTipSerde() {
+        var serde = new SpecificAvroSerde<Tip>();
         serde.configure(serdeConfig(), false);
         return serde;
     }

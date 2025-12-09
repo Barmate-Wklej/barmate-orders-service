@@ -17,3 +17,4 @@ topics:
   topic-ready: orders.ready
   topic-delivered: orders.delivered
   topic-cancel: orders.cancel
+  topic-tip: orders.tip
